@@ -27,7 +27,7 @@ def evaluate_answer(question: str, answer: str, context: list[ConversationEntry]
     context_text = _serialize_context(context)
 
     response = client.chat.completions.create(
-        model="openai/gpt-oss-120b:free",
+        model="nvidia/nemotron-3.5-super-vl:free",
         messages=[
             {
                 "role": "system",
@@ -62,7 +62,7 @@ def generate_followup(question: str, answer: str, context: list[ConversationEntr
     context_text = _serialize_context(context)
 
     response = client.chat.completions.create(
-        model="openai/gpt-oss-120b:free",
+        model="nvidia/nemotron-3.5-super-vl:free",
         messages=[
             {
                 "role": "system",

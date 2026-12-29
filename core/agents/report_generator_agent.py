@@ -30,7 +30,7 @@ def generate_report(jd: str, resume: str, conversation: list[ConversationEntry],
     conversation_text = _serialize_conversation(conversation)
 
     response = client.chat.completions.create(
-        model="openai/gpt-oss-120b:free",
+        model="nvidia/nemotron-3.5-super-vl:free",
         messages=[
             {
                 "role": "system",

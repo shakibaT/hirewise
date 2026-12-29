@@ -2,6 +2,38 @@
 
 Autonomous AI interviewer that reads resumes, conducts adaptive interviews, and ranks candidates.
 
+## How to run
+
+### 1. Prerequisites
+- Python 3.10+
+- An [OpenRouter](https://openrouter.ai) API key
+
+### 2. Set up the environment
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 3. Configure the API key
+Create a `.env` file in the project root:
+```
+OPENROUTER_API_KEY=your_api_key_here
+```
+
+### 4. Run an interview
+Pass the job description and resume either as file paths or as raw text, plus the candidate's name:
+```bash
+python main.py --jd jd.txt --resume resume.txt --name "Jane Doe"
+```
+
+Save the final report to a JSON file with `--output`:
+```bash
+python main.py --jd jd.txt --resume resume.txt --name "Jane Doe" --output report.json
+```
+
+Once started, the interviewer asks questions in the terminal. Type your answer and press Enter after each question. When the interview ends, the report is printed to the terminal (or saved to `--output`).
+
 MVP goal: Paste resume text → paste job description text → interview starts → report generated.
 
 ## Purpose

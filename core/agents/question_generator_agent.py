@@ -13,7 +13,7 @@ def generate_questions(jd: str, resume: str, client=None) -> list[str]:
         )
 
     response = client.chat.completions.create(
-        model="openai/gpt-oss-120b:free",
+        model="nvidia/nemotron-3.5-super-vl:free",
         messages=[
             {
                 "role": "system",
