@@ -1,6 +1,6 @@
 import typer
-from core.models import InterviewSession, InterviewStage
-from core.agents.interviewer_agent import execute
+from core.models import InterviewSession
+from core.orchestrator import run_interview
 import json
 from pathlib import Path
 
@@ -10,6 +10,10 @@ def load_text(path_or_text: str) -> str:
     if Path(path_or_text).exists():
         return Path(path_or_text).read_text()
     return path_or_text  # treat as raw text if not a file
+
+def ask_candidate(message: str) -> str:
+    typer.echo(f"\nInterviewer: {message}")
+    return typer.prompt("\nYour answer")
 
 
 @app.command()
@@ -36,24 +40,10 @@ def interview(
     typer.echo(f"Candidate: {name}")
     typer.echo(f"{'='*50}\n")
 
-    # Step 4 - First execute call, no user answer yet
-    result = execute(session)
-    typer.echo(f"\nInterviewer: {result['response']}")
+    # Step 4 - Run the agents: plan, interview each topic, evaluate, report
+    report = run_interview(session, ask_candidate)
 
-    # Step 5 - Interview loop
-    while session.stage != InterviewStage.COMPLETED:
-
-        if session.stage == InterviewStage.GENERATING_REPORT:
-            typer.echo("\nGenerating your report, please wait...")
-            result = execute(session)
-
-        else:
-            user_answer = typer.prompt("\nYour answer")
-            result = execute(session, user_answer)
-            typer.echo(f"\nInterviewer: {result['response']}")
-
-    # Step 6 - Handle report
-    report = result['response']
+    # Step 5 - Handle report
     report_json = json.dumps(report, indent=2, ensure_ascii=False)
 
     if output:

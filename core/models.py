@@ -5,29 +5,39 @@ import uuid
 
 class InterviewStage(Enum):
     NOT_STARTED = 'not_started'
-    GENERATING_QUESTIONS = 'generating_questions'
-    ASKING_QUESTIONS = 'asking_questions'
-    FOLLOWUP = 'followup'
+    INTERVIEWING = 'interviewing'
     GENERATING_REPORT = 'generating_report'
     COMPLETED = 'completed'
 
 
-class AnswerEvaluation(Enum):
-    NEEDS_FOLLOWUP = "needs_followup"
-    ACCEPTABLE = "acceptable"  
-    CANDIDATE_DOESNT_KNOW = "candidate_doesnt_know"
-
 @dataclass
-class FollowUp:
-    question: str
-    answer: str
+class Topic:
+    name: str
+    focus: str # what the topic covers
+    what_to_assess: str # what evidence the interviewer should look for
 
 
 @dataclass
-class ConversationEntry:
-    question: str
-    answer: str
-    followups: list[FollowUp] = field(default_factory=list)
+class InterviewTurn:
+    tool: str # which interviewer tool produced this message
+    message: str # what was shown to the candidate
+    answer: str | None = None # candidate's reply, None for close_topic
+
+
+@dataclass
+class TopicTranscript:
+    topic: Topic
+    turns: list[InterviewTurn] = field(default_factory=list)
+
+
+@dataclass
+class TopicEvaluation:
+    topic_name: str
+    status: str # "assessed" or "not_assessed"
+    score: float | None # 0-10, None when not_assessed
+    strengths: list[str] = field(default_factory=list) # taken from the interview only
+    gaps: list[str] = field(default_factory=list)
+    notes: str = ""
 
 
 @dataclass
@@ -36,10 +46,9 @@ class InterviewSession:
     resume: str
     candidate_name: str # who is being interviewed
     stage: InterviewStage = InterviewStage.NOT_STARTED # enum
-    questions: list[str] = field(default_factory=list)
-    conversation_history: list[ConversationEntry] = field(default_factory=list) # {question, answer, followups}
-    report: str | None = None
+    topics: list[Topic] = field(default_factory=list)
+    transcripts: list[TopicTranscript] = field(default_factory=list)
+    evaluations: list[TopicEvaluation] = field(default_factory=list)
+    report: dict | None = None
     session_id: str = field(default_factory=lambda: str(uuid.uuid4())) # unique id per interview, needed when you add DB
-    current_question_index: int = 0 # where are we in the questions list
-    followup_count: int = 0 # circuit breaker - max followups per question
     created_at: str = field(default_factory=lambda: datetime.now().isoformat()) # timestamp, useful for reports
